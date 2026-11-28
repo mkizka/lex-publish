@@ -59,14 +59,12 @@ runs:
     - name: Resolve goat version
       id: resolve-version
       shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
       run: |
         VERSION="${{ inputs.goat-version }}"
         if [ "$VERSION" = "latest" ]; then
-          VERSION=$(curl -s https://api.github.com/repos/bluesky-social/goat/releases/latest | jq -r .tag_name)
-          if [ -z "$VERSION" ] || [ "$VERSION" = "null" ]; then
-            echo "::error::Failed to resolve latest goat version"
-            exit 1
-          fi
+          VERSION=$(gh release view --repo bluesky-social/goat --json tagName --jq .tagName)
         fi
         echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
